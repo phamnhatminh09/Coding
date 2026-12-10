@@ -121,13 +121,11 @@
 
             const tableBody = document.querySelector('#itemTable tbody');
             const newRow = document.createElement('tr');
-
-            newRow.innerHTML = `
-                <td>${name}</td>
-                <td>${amount}</td>
-                <td>${price}</td>
-                <td>${total}</td>
-            `;
+            [name, amount, price, total].forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                newRow.appendChild(cell);
+            });
 
             tableBody.appendChild(newRow);
 

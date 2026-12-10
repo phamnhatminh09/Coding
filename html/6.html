@@ -147,11 +147,114 @@
             display.value = '';
         }
 
+        function tokenize(expression) {
+            const tokens = [];
+            let i = 0;
+
+            while (i < expression.length) {
+                const char = expression[i];
+
+                if (/\s/.test(char)) {
+                    i++;
+                    continue;
+                }
+
+                if (/\d|\./.test(char)) {
+                    let raw = char;
+                    i++;
+                    while (i < expression.length && /[\d.]/.test(expression[i])) {
+                        raw += expression[i];
+                        i++;
+                    }
+                    if (!/^(\d+(\.\d*)?|\.\d+)$/.test(raw)) throw new Error('Invalid number');
+                    tokens.push({ type: 'number', value: Number(raw) });
+                    continue;
+                }
+
+                if (char === '*' && expression[i + 1] === '*') {
+                    tokens.push({ type: 'operator', value: '**' });
+                    i += 2;
+                    continue;
+                }
+
+                if ('+-*/%()'.includes(char)) {
+                    tokens.push({ type: char === '(' || char === ')' ? 'paren' : 'operator', value: char });
+                    i++;
+                    continue;
+                }
+
+                throw new Error('Invalid character');
+            }
+
+            return tokens;
+        }
+
+        function evaluateExpression(expression) {
+            const tokens = tokenize(expression);
+            let index = 0;
+
+            function match(value) {
+                if (tokens[index]?.value === value) {
+                    index++;
+                    return true;
+                }
+                return false;
+            }
+
+            function parseExpression() {
+                let value = parseTerm();
+                while (tokens[index]?.value === '+' || tokens[index]?.value === '-') {
+                    const operator = tokens[index++].value;
+                    const right = parseTerm();
+                    value = operator === '+' ? value + right : value - right;
+                }
+                return value;
+            }
+
+            function parseTerm() {
+                let value = parsePower();
+                while (tokens[index]?.value === '*' || tokens[index]?.value === '/' || tokens[index]?.value === '%') {
+                    const operator = tokens[index++].value;
+                    const right = parsePower();
+                    if (operator === '*') value *= right;
+                    else if (operator === '/') value /= right;
+                    else value %= right;
+                }
+                return value;
+            }
+
+            function parsePower() {
+                const value = parseUnary();
+                return match('**') ? value ** parsePower() : value;
+            }
+
+            function parseUnary() {
+                if (match('+')) return parseUnary();
+                if (match('-')) return -parseUnary();
+                return parsePrimary();
+            }
+
+            function parsePrimary() {
+                const token = tokens[index++];
+                if (!token) throw new Error('Unexpected end');
+                if (token.type === 'number') return token.value;
+                if (token.value === '(') {
+                    const value = parseExpression();
+                    if (!match(')')) throw new Error('Missing closing parenthesis');
+                    return value;
+                }
+                throw new Error('Unexpected token');
+            }
+
+            const result = parseExpression();
+            if (index !== tokens.length) throw new Error('Unexpected token');
+            return result;
+        }
+
         function calculate() {
             try {
-                let res = eval(display.value);
-                if (!isFinite(res) || isNaN(res)) display.value = "Error";
-                else display.value = res;
+                const res = evaluateExpression(display.value);
+                display.value = Number.isFinite(res) ? res : "Error";
             }
             catch (error) {
                 display.value = "Error";
