@@ -180,14 +180,24 @@
 
                     const li = document.createElement('li');
                     li.className = `task-item ${task.completed ? 'completed' : ''}`;
-                    
-                    li.innerHTML = `
-                        <span class="task-text">${task.text}</span>
-                        <div class="task-actions">
-                            <button onclick="toggleComplete(${task.id})">${task.completed ? 'Bỏ hoàn thành' : 'Hoàn thành'}</button>
-                            <button onclick="deleteTask(${task.id})">Xóa</button>
-                        </div>
-                    `;
+
+                    const text = document.createElement('span');
+                    text.className = 'task-text';
+                    text.textContent = task.text;
+
+                    const actions = document.createElement('div');
+                    actions.className = 'task-actions';
+
+                    const toggleButton = document.createElement('button');
+                    toggleButton.textContent = task.completed ? 'Bỏ hoàn thành' : 'Hoàn thành';
+                    toggleButton.addEventListener('click', () => window.toggleComplete(task.id));
+
+                    const deleteButton = document.createElement('button');
+                    deleteButton.textContent = 'Xóa';
+                    deleteButton.addEventListener('click', () => window.deleteTask(task.id));
+
+                    actions.append(toggleButton, deleteButton);
+                    li.append(text, actions);
                     taskList.appendChild(li);
                 });
                 
