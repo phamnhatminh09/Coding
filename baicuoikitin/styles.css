@@ -404,7 +404,7 @@ nav > .nav-dropdown > a.dropdown-toggle.active::after {
 
 .box-structure {
     grid-column: span 2;
-    background-image: url("tesla.png");
+    background-image: url("../hk2/tesla.png");
     background-size: cover;
     background-position: center;
     justify-content: flex-end;
@@ -441,7 +441,7 @@ nav > .nav-dropdown > a.dropdown-toggle.active::after {
 .driving-experience {
     height: 600px;
     width: 100%;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("xebg.png");
+    background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url("../hk2/xebg.png");
     background-size: cover;
     background-position: center;
     display: flex;
